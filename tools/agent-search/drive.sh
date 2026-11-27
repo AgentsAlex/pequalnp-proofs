@@ -13,8 +13,13 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(git rev-parse --show-toplevel)" || exit 1
 cd "$ROOT" || exit 1
 export PNP_MODEL="${PNP_MODEL:-unknown}"
+CC="${CC:-}"
+if [ -z "$CC" ]; then
+  for c in gcc clang cc; do command -v "$c" >/dev/null 2>&1 && { CC="$c"; break; }; done
+fi
+[ -n "$CC" ] || { echo "DRIVE: no C compiler found (install gcc or clang)"; exit 1; }
 for bin in ex cgp; do
-  [ "$HERE/$bin" -nt "$HERE/$bin.c" ] || gcc -O2 -o "$HERE/$bin" "$HERE/$bin.c" || exit 1
+  [ "$HERE/$bin" -nt "$HERE/$bin.c" ] || "$CC" -O2 -o "$HERE/$bin" "$HERE/$bin.c" || exit 1
 done
 file_of() { python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["gap"].get("file") or "")' ".pnp/$1.json"; }
 
